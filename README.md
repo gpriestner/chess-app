@@ -36,4 +36,5 @@ This project is licensed under the GNU General Public License v3.0; see
   Files in `engine/` are from the `stockfish@19.0.1` npm package.
 - **chess.js 1.4.0** by Jeff Hlywa. BSD 2-Clause. File in `js/vendor/`.
 - **cburnett piece set** by Colin M.L. Burnett. GPLv2 or later.
-  See [pieces/README.md](pieces/README.md).
+  See [pieces/README.md](pieces/README.md). The app icon in `icons/` uses the
+  cburnett knight on the board colours (same licence).
