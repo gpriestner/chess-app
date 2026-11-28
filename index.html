@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess vs Stockfish</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="app">
+    <h1 class="title">Chess vs Stockfish</h1>
+    <div class="layout">
+      <section class="board-area" aria-label="Game">
+        <div id="board-wrap" class="board-wrap"></div>
+        <p id="status" class="status"></p>
+        <!-- Moves and game events for screen readers. -->
+        <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+      </section>
+
+      <aside class="panel" aria-label="Game controls">
+        <div class="panel-group">
+          <label class="field">
+            <span>Play as</span>
+            <select id="color">
+              <option value="w">White</option>
+              <option value="b">Black</option>
+              <option value="random">Random</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Difficulty</span>
+            <select id="level"></select>
+          </label>
+          <button id="new-game" type="button" class="btn primary">New game</button>
+        </div>
+
+        <div class="panel-row">
+          <button id="undo" type="button" class="btn">Undo</button>
+          <button id="flip" type="button" class="btn">Flip board</button>
+        </div>
+
+        <div class="moves-head">
+          <h2>Moves</h2>
+          <button id="copy-pgn" type="button" class="btn small">Copy PGN</button>
+        </div>
+        <ol id="moves" class="moves" aria-label="Move list"></ol>
+      </aside>
+    </div>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

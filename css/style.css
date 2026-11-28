@@ -1,0 +1,377 @@
+:root {
+  --sq-light: #EEDDBB;
+  --sq-dark: #B58863;
+  --last-light: #F2CE7A;
+  --last-dark: #D9A24A;
+  --coord: #5a4632;
+  --page-bg: #f4efe6;
+  --text: #2b2118;
+  --muted: #7a6a58;
+  --panel-bg: #fbf8f3;
+  --border: #d9cbb6;
+  --accent: #6b4f33;
+  --accent-text: #fff;
+  /* Stacked layout (phones): board as wide as the screen allows. */
+  --board-max: min(100vw - 32px - 1.25em, 720px);
+}
+
+/* Side-by-side layout: leave room for the panel and keep the board on screen. */
+@media (min-width: 860px) {
+  :root { --board-max: min(100vh - 130px, 100vw - 400px, 760px); }
+}
+
+* { box-sizing: border-box; }
+
+/* Visually hidden but still read by screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+html, body {
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+@media (min-width: 860px) {
+  .layout {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+  }
+}
+
+.board-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: calc(var(--board-max) + 1.25em);
+}
+
+/* ---- Side panel ---- */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: calc(var(--board-max) + 1.25em);
+  padding: 14px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+@media (min-width: 860px) {
+  .panel {
+    width: 300px;
+    max-height: calc(var(--board-max) + 1.5em);
+  }
+}
+
+.panel-group { display: flex; flex-direction: column; gap: 10px; }
+.panel-row { display: flex; gap: 8px; }
+.panel-row .btn { flex: 1; }
+
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.95rem;
+}
+.field select {
+  flex: 0 1 60%;
+  min-width: 0;
+  padding: 6px 8px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.btn {
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: #f1e9dc; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.btn.primary:hover { background: #5a4129; }
+.btn.small { padding: 4px 10px; font-size: 0.85rem; }
+.btn:focus-visible, .field select:focus-visible {
+  outline: 3px solid #1f6feb;
+  outline-offset: 2px;
+}
+
+.moves-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.moves-head h2 { margin: 0; font-size: 1rem; }
+
+.moves {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-height: 6em;
+  max-height: 16em;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 860px) {
+  .moves { flex: 1; max-height: none; }
+}
+.moves li {
+  display: grid;
+  grid-template-columns: 3em 1fr 1fr;
+  padding: 3px 8px;
+}
+.moves li:nth-child(even) { background: #f7f2ea; }
+.moves .num { color: var(--muted); }
+.moves .current {
+  font-weight: 700;
+  background: var(--last-light);
+  border-radius: 3px;
+  padding: 0 4px;
+  justify-self: start;
+}
+.moves .empty { display: block; color: var(--muted); padding: 8px; }
+
+/* Board plus coordinate gutters: ranks on the left, files along the bottom. */
+.board-wrap {
+  display: grid;
+  grid-template-columns: 1.25em 1fr;
+  grid-template-rows: 1fr 1.5em;
+  grid-template-areas:
+    "ranks board"
+    ".     files";
+  width: 100%;
+  max-width: calc(var(--board-max) + 1.25em);
+  font-size: clamp(11px, 2.2vmin, 15px);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.board {
+  grid-area: board;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  aspect-ratio: 1;
+  width: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.square {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+}
+.square.light { background: var(--sq-light); }
+.square.dark  { background: var(--sq-dark); }
+.square.light.last-move { background: var(--last-light); }
+.square.dark.last-move  { background: var(--last-dark); }
+
+.square.movable { cursor: pointer; }
+.square.dest, .square.capture { cursor: pointer; }
+
+/* Selected square: subtle green tint over the square colour. */
+.square.selected::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 85, 30, 0.35);
+  pointer-events: none;
+}
+
+/* Legal targets: a dot on empty squares, a ring on capturable pieces. */
+.square.dest::after,
+.square.capture::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+.square.dest::after {
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: rgba(20, 85, 30, 0.45);
+}
+.square.capture::after {
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, transparent 82%, rgba(20, 85, 30, 0.45) 84%);
+}
+
+/* Keyboard focus ring. Mouse/touch presses don't move focus, so it only
+   shows for keyboard users. Drawn inside the square so neighbours don't cover it. */
+.square:focus { outline: none; }
+.square:focus-visible {
+  outline: 3px solid #1f6feb;
+  outline-offset: -3px;
+  z-index: 3;
+}
+
+/* King in check: red glow on its square. */
+.square.check {
+  background-image: radial-gradient(circle closest-side,
+    rgba(255, 0, 0, 0.9) 0%, rgba(231, 0, 0, 0.6) 45%, rgba(169, 0, 0, 0) 100%);
+}
+
+/* Promotion picker: dims the board, with four choices over the file. */
+.promo-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: rgba(30, 20, 10, 0.45);
+}
+.promo-choice {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #f4efe6;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-radius 120ms, background 120ms;
+}
+.promo-choice img {
+  width: 80%;
+  height: 80%;
+  pointer-events: none;
+}
+.promo-choice:hover, .promo-choice:focus-visible {
+  border-radius: 8%;
+  background: #fff;
+}
+.promo-choice:focus-visible {
+  outline: 3px solid #1f6feb;
+  outline-offset: -3px;
+}
+
+/* Dragging: the square under the pointer, if it is a legal target. */
+.square.drag-over {
+  box-shadow: inset 0 0 0 4px rgba(20, 85, 30, 0.6);
+}
+.square.drag-over::after { display: none; }
+
+/* A piece sliding to its square (engine moves) stays above other squares. */
+.piece.animating { z-index: 2; }
+
+/* Faint copy left on the origin square while its piece is dragged. */
+.piece.ghost { opacity: 0.3; }
+
+/* The piece following the pointer. Positioned with transform from JS. */
+.drag-piece {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+  pointer-events: none;
+  will-change: transform;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+  -webkit-user-drag: none;
+}
+body.dragging, body.dragging .square { cursor: grabbing; }
+
+.status {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: 1rem;
+  text-align: center;
+}
+.status.game-over {
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #2b2118;
+  color: #fff;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.piece {
+  position: relative;
+  width: 80%;
+  height: 80%;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.ranks {
+  grid-area: ranks;
+  display: grid;
+  grid-template-rows: repeat(8, 1fr);
+}
+.files {
+  grid-area: files;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+}
+.ranks span, .files span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--coord);
+  font-weight: 600;
+}
